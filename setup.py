@@ -22,7 +22,7 @@ def readfile(name):
 README = readfile('README.rst')
 CHANGES = readfile('CHANGES.rst')
 
-VERSION = '2.1.dev0'
+VERSION = '2.1+importlib'
 
 install_requires = [
     'hupper >= 1.5',  # ignore_files support
