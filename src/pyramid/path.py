@@ -1,8 +1,8 @@
 import functools
 from importlib import import_module
 from importlib.machinery import SOURCE_SUFFIXES
+import importlib.resources
 import os
-import pkg_resources
 import sys
 from zope.interface import implementer
 
@@ -70,7 +70,7 @@ def package_path(package):
     # the result
     prefix = getattr(package, '__abspath__', None)
     if prefix is None:
-        prefix = pkg_resources.resource_filename(package.__name__, '')
+        prefix = str(importlib.resources.files(package.__name__))
         # pkg_resources doesn't care whether we feed it a package
         # name or a module name within the package, the result
         # will be the same: a directory name to the package itself
@@ -400,8 +400,6 @@ class DottedNameResolver(Resolver):
 
 @implementer(IAssetDescriptor)
 class PkgResourcesAssetDescriptor:
-    pkg_resources = pkg_resources
-
     def __init__(self, pkg_name, path):
         self.pkg_name = pkg_name
         self.path = path
@@ -410,21 +408,21 @@ class PkgResourcesAssetDescriptor:
         return f'{self.pkg_name}:{self.path}'
 
     def abspath(self):
-        return os.path.abspath(
-            self.pkg_resources.resource_filename(self.pkg_name, self.path)
+        return str(
+            importlib.resources.files(self.pkg_name) / self.path
         )
 
     def stream(self):
-        return self.pkg_resources.resource_stream(self.pkg_name, self.path)
+        return (importlib.resources.files(self.pkg_name) / self.path).open_binary()
 
     def isdir(self):
-        return self.pkg_resources.resource_isdir(self.pkg_name, self.path)
+        return os.path.isdir(self.abspath())
 
     def listdir(self):
-        return self.pkg_resources.resource_listdir(self.pkg_name, self.path)
+        return os.path.listdir(self.abspath())
 
     def exists(self):
-        return self.pkg_resources.resource_exists(self.pkg_name, self.path)
+        return os.path.exists(self.abspath())
 
 
 @implementer(IAssetDescriptor)
