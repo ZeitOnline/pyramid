@@ -13,7 +13,6 @@ from pyramid.config.actions import (
     action_method,
 )
 from pyramid.config.adapters import AdaptersConfiguratorMixin
-from pyramid.config.assets import AssetsConfiguratorMixin
 from pyramid.config.factories import FactoriesConfiguratorMixin
 from pyramid.config.i18n import I18NConfiguratorMixin
 from pyramid.config.predicates import PredicateConfiguratorMixin, not_
@@ -66,7 +65,6 @@ class Configurator(
     ZCAConfiguratorMixin,
     I18NConfiguratorMixin,
     RenderingConfiguratorMixin,
-    AssetsConfiguratorMixin,
     SettingsConfiguratorMixin,
     FactoriesConfiguratorMixin,
     AdaptersConfiguratorMixin,

@@ -32,7 +32,6 @@ from pyramid.interfaces import (
     IException,
     IExceptionViewClassifier,
     IMultiView,
-    IPackageOverrides,
     IRendererFactory,
     IRequest,
     IResponse,
@@ -2330,24 +2329,9 @@ class StaticURLInfo:
         config.action(None, callable=register, introspectables=(intr,))
 
     def _bust_asset_path(self, request, spec, subpath, kw):
-        registry = request.registry
         pkg_name, pkg_subpath = resolve_asset_spec(spec)
         rawspec = None
-
-        if pkg_name is not None:
-            pathspec = f'{pkg_name}:{pkg_subpath}{subpath}'
-            overrides = registry.queryUtility(IPackageOverrides, name=pkg_name)
-            if overrides is not None:
-                resource_name = posixpath.join(pkg_subpath, subpath)
-                sources = overrides.filtered_sources(resource_name)
-                for source, filtered_path in sources:
-                    rawspec = source.get_path(filtered_path)
-                    if hasattr(source, 'pkg_name'):
-                        rawspec = f'{source.pkg_name}:{rawspec}'
-                    break
-
-        else:
-            pathspec = pkg_subpath + subpath
+        pathspec = pkg_subpath + subpath
 
         if rawspec is None:
             rawspec = pathspec
